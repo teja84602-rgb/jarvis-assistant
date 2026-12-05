@@ -1,1 +1,231 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020912">
+<title>JARVIS | AI System</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020912;color:#b9edff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 36%,#06304b55,transparent 48%);
+}
+.app{max-width:520px;margin:auto;padding:20px 17px;position:relative}
+header{text-align:center;margin-top:15px}
+.brand{font-size:12px;letter-spacing:6px;color:#38dfff}
+h1{
+ font-size:34px;letter-spacing:10px;margin:12px 0 5px;
+ color:#b9f5ff;text-shadow:0 0 20px #00bfff;
+}
+.line{height:1px;background:linear-gradient(90deg,transparent,#16cfff,transparent);margin:18px 0}
+.meta{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#55c9e8}
+.clock{text-align:center;font-size:27px;letter-spacing:4px;margin:27px 0 5px}
+.date{text-align:center;color:#579ab5;font-size:11px;letter-spacing:2px}
+.reactor{
+ width:260px;height:260px;margin:30px auto 20px;
+ position:relative;display:grid;place-items:center;
+}
+.ring{position:absolute;border-radius:50%;border:1px solid #15baff66}
+.r1{inset:0;border-top:2px solid #37eaff;animation:spin 9s linear infinite}
+.r2{inset:15px;border-bottom:2px solid #0a92d9;animation:spin 7s linear infinite reverse}
+.r3{inset:30px;border:2px dashed #36dfff88;animation:spin 20s linear infinite}
+.r4{inset:45px;border-left:2px solid #40e8ff;animation:spin 5s linear infinite}
+.core{
+ width:125px;height:125px;border-radius:50%;
+ border:2px solid #48eaff;
+ background:radial-gradient(circle,#0a5275,#031a2b 70%);
+ box-shadow:0 0 20px #00bfff,0 0 55px #0079ae,inset 0 0 30px #00bfff;
+ display:grid;place-items:center;z-index:2;
+ animation:glow 3s infinite alternate;
+}
+.core span{font-size:34px;color:#b9faff;text-shadow:0 0 20px #00dfff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{to{box-shadow:0 0 40px #00dfff,0 0 75px #0079ae,inset 0 0 40px #00bfff}}
+.mic{
+ position:absolute;bottom:0;right:22px;z-index:4;
+ width:52px;height:52px;border-radius:50%;
+ background:#082a3d;border:1px solid #35dfff;
+ color:#8df4ff;font-size:23px;
+ box-shadow:0 0 17px #00bfff;cursor:pointer;
+}
+.mic:active{background:#0a5471}
+.status{text-align:center;font-size:11px;letter-spacing:3px;color:#49e6ff}
+.panel{
+ margin-top:20px;padding:16px;
+ background:linear-gradient(135deg,#061b2a,#06111d);
+ border:1px solid #15506b;border-radius:8px;
+ box-shadow:0 0 15px #00749b20;
+}
+.heading{font-size:10px;letter-spacing:3px;color:#43dfff;margin-bottom:13px}
+input{
+ width:100%;background:#020b14;border:1px solid #17617b;
+ padding:14px;color:#d6f8ff;border-radius:5px;
+ font-size:15px;outline:none;
+}
+.actions{display:flex;gap:9px;margin-top:11px}
+.action{
+ flex:1;padding:13px;background:#073047;
+ border:1px solid #178eb4;color:#a9edff;
+ border-radius:5px;font-size:11px;letter-spacing:2px;
+}
+#output{font-size:14px;line-height:1.7;min-height:35px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{
+ border:1px solid #12445d;padding:13px;
+ color:#76cce8;font-size:11px;letter-spacing:1px;
+ background:#041522;text-align:center;border-radius:5px;
+}
+footer{text-align:center;margin:30px 0;color:#31647b;font-size:9px;letter-spacing:3px}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div class="brand">STARK INDUSTRIES • SYSTEMS</div>
+ <h1>J.A.R.V.I.S</h1>
+ <div class="brand">PERSONAL AI ASSISTANT</div>
+</header>
+
+<div class="line"></div>
+
+<div class="meta">
+ <span>AI CORE: ACTIVE</span>
+ <span>VERSION 2.0</span>
+</div>
+
+<div class="clock" id="clock">00:00:00</div>
+<div class="date" id="date"></div>
+
+<div class="reactor">
+ <div class="ring r1"></div>
+ <div class="ring r2"></div>
+ <div class="ring r3"></div>
+ <div class="ring r4"></div>
+ <div class="core"><span>J</span></div>
+ <button class="mic" onclick="listen()" aria-label="Start voice recognition">🎙</button>
+</div>
+
+<div class="status" id="status">SYSTEM ONLINE</div>
+
+<section class="panel">
+ <div class="heading">COMMAND INPUT</div>
+ <input id="command" placeholder="Enter your command..." autocomplete="off">
+ <div class="actions">
+  <button class="action" onclick="send()">EXECUTE</button>
+  <button class="action" onclick="clearInput()">CLEAR</button>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="heading">JARVIS RESPONSE</div>
+ <div id="output">Good day. All basic systems are operational. How may I assist you?</div>
+</section>
+
+<section class="panel">
+ <div class="heading">SYSTEM MODULES</div>
+ <div class="grid">
+  <div class="tile">◉ VOICE SYSTEM</div>
+  <div class="tile">◉ COMMAND CORE</div>
+  <div class="tile">◉ TIME MODULE</div>
+  <div class="tile">◉ WEB ACCESS</div>
+ </div>
+</section>
+
+<footer>J.A.R.V.I.S • PERSONAL AI INTERFACE</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function update(){
+ const now=new Date();
+ $("clock").textContent=now.toLocaleTimeString("en-IN");
+ $("date").textContent=now.toDateString().toUpperCase();
+}
+update();
+setInterval(update,1000);
+
+function speak(text){
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.rate=1;msg.pitch=0.9;
+ speechSynthesis.speak(msg);
+}
+
+function reply(text){
+ $("output").textContent=text;
+ speak(text);
+}
+
+function send(){
+ const q=$("command").value.trim().toLowerCase();
+ if(!q)return;
+ $("command").value="";
+ $("status").textContent="PROCESSING COMMAND";
+
+ if(q.includes("hello")||q.includes("hi jarvis"))
+ reply("Hello. JARVIS systems are ready.");
+ else if(q.includes("time"))
+ reply("The current time is "+new Date().toLocaleTimeString());
+ else if(q.includes("date"))
+ reply("Today's date is "+new Date().toDateString());
+ else if(q.includes("who are you"))
+ reply("I am JARVIS, your personal intelligent assistant.");
+ else if(q.includes("open google")){
+ reply("Opening Google.");
+ window.open("https://www.google.com","_blank");
+ }
+ else if(q.includes("open youtube")){
+ reply("Opening YouTube.");
+ window.open("https://m.youtube.com","_blank");
+ }
+ else if(q.includes("help"))
+ reply("Available commands include time, date, open Google, open YouTube and hello.");
+ else
+ reply("Command not recognized. Please try another command.");
+
+ $("status").textContent="SYSTEM ONLINE";
+}
+
+function clearInput(){
+ $("command").value="";
+}
+
+$("command").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+ reply("Voice recognition is unavailable in this browser. Please use command input.");
+ return;
+ }
+ const r=new SR();
+ r.lang="en-IN";
+ r.interimResults=false;
+ $("status").textContent="VOICE INPUT ACTIVE";
+ r.onresult=e=>{
+ $("command").value=e.results[0][0].transcript;
+ send();
+ };
+ r.onerror=()=>{
+ $("status").textContent="VOICE INPUT ERROR";
+ };
+ r.onend=()=>{
+ $("status").textContent="SYSTEM ONLINE";
+ };
+ r.start();
+}
+</script>
+</body>
+</html>
+
